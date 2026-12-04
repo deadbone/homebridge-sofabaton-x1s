@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.3
+
+- Include the full Apache-2.0 license in the npm package.
+- Update development dependencies, including Homebridge 2.5.1, TypeScript 6, and Vitest 5.
+- Inclure le texte complet de la licence Apache-2.0 dans le paquet npm.
+- Mettre à jour les dépendances de développement, dont Homebridge 2.5.1, TypeScript 6 et Vitest 5.
+
 ## 0.3.2
 
 - Validate the plugin on Node.js 26 with Homebridge 2.5.0.
