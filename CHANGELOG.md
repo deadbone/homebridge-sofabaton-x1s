@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.4-beta.0
+
+- Update ESLint to 10.17.0, typescript-eslint to 8.76.0, @types/node to 24.19.5 and rimraf to 6.1.5.
+- Mettre à jour ESLint en 10.17.0, typescript-eslint en 8.76.0, @types/node en 24.19.5 et rimraf en 6.1.5.
+
 ## 0.3.3
 
 - Include the full Apache-2.0 license in the npm package.
