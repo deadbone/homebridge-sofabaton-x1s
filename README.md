@@ -20,14 +20,14 @@ It currently provides:
 - local X1S `POWER_ON` / `POWER_OFF` command support;
 - activity state updates from X1S hub events so HomeKit can follow changes made with the remote or SofaBaton app;
 - plugin icon asset;
-- CI on Node.js `22.x`, `24.x` and `26.x`;
+- CI across the supported Node.js releases;
 - npm package archive verification.
 
 Activity catalog discovery is enabled by default when `hubIp` is configured. Discovery parses all catalog frames returned by the hub, including several activity rows received in the same TCP packet. `manualActivities` remains available as a fallback or to override discovered names.
 
 ## Official iOS App Compatibility (Experimental)
 
-Available in stable release `0.3.0` under the npm `latest` tag. Update through Homebridge UI, restart Homebridge, then enable the option below.
+Available on the npm `latest` channel. Update through Homebridge UI, restart Homebridge, then enable the option below.
 
 Enable `appCompatibility` in Homebridge UI, save and restart to run the local proxy inside the plugin. Default: `false`. No external process, container or app modification is required. A user test on a real iPhone/X1S with Homebridge in Docker host networking confirmed app use and repeated app termination/reopening, with logs showing exclusive sessions and automatic Homebridge restoration. This is limited hardware evidence, not full compatibility certification.
 
@@ -45,8 +45,7 @@ Logs report proxy startup, app session changes, synchronization and failures; en
 
 - SofaBaton X1S hub and remote.
 - Activities already configured in the SofaBaton app.
-- Homebridge `^1.6.0 || ^2.0.0`.
-- Node.js `^22.12.0 || ^24.0.0 || ^26.0.0`. Node.js 26 requires Homebridge 2.5.0 or later.
+- Check `engines` in [`package.json`](https://github.com/deadbone/homebridge-sofabaton-x1s/blob/main/package.json) for supported Homebridge and Node.js releases. Use a Node.js release supported by your Homebridge installation.
 - Homebridge host and X1S hub on the same local network path.
 
 ## Installation
@@ -188,14 +187,14 @@ Elle fournit actuellement :
 - l’envoi local des commandes X1S `POWER_ON` / `POWER_OFF` ;
 - la mise à jour de l’activité active à partir des événements du hub X1S pour suivre les changements faits depuis la télécommande ou l’app SofaBaton ;
 - une icône de plugin ;
-- une CI sur Node.js `22.x`, `24.x` et `26.x` ;
+- une CI sur les versions prises en charge de Node.js ;
 - une vérification de l’archive npm réelle.
 
 La découverte du catalogue d’activités est activée par défaut quand `hubIp` est configuré. Elle analyse toutes les trames de catalogue renvoyées par le hub, y compris plusieurs activités reçues dans le même paquet TCP. `manualActivities` reste disponible comme secours ou pour remplacer les noms détectés.
 
 ## Compatibilité avec l’app iOS officielle (expérimental)
 
-Disponible dans la version stable `0.3.0`, sous le tag npm `latest`. Mettre à jour depuis Homebridge UI, redémarrer Homebridge puis activer l’option ci-dessous.
+Disponible sur le canal npm `latest`. Mettre à jour depuis Homebridge UI, redémarrer Homebridge puis activer l’option ci-dessous.
 
 Activer `appCompatibility` dans Homebridge UI, enregistrer et redémarrer pour lancer le proxy dans le plugin. Défaut : `false`. Aucun processus externe, conteneur supplémentaire ni modification de l’app n’est nécessaire. Un essai utilisateur sur un véritable iPhone/X1S, avec Homebridge dans Docker en réseau host, a confirmé l’utilisation de l’app et ses fermetures/réouvertures répétées. Les logs montrent les sessions exclusives et la restauration automatique de Homebridge. Cette validation matérielle reste limitée à ce scénario.
 
@@ -213,8 +212,7 @@ Les logs signalent démarrage, changements de session, synchronisation et erreur
 
 - Hub et télécommande SofaBaton X1S.
 - Activités déjà configurées dans l’app SofaBaton.
-- Homebridge `^1.6.0 || ^2.0.0`.
-- Node.js `^22.12.0 || ^24.0.0 || ^26.0.0`. Node.js 26 nécessite Homebridge 2.5.0 ou une version ultérieure.
+- Consultez `engines` dans [`package.json`](https://github.com/deadbone/homebridge-sofabaton-x1s/blob/main/package.json) pour connaître les versions de Homebridge et de Node.js prises en charge. Choisissez une version de Node.js compatible avec votre installation Homebridge.
 - Hôte Homebridge et hub X1S joignables sur le même réseau local.
 
 ## Installation

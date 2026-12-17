@@ -1,41 +1,46 @@
 # Changelog
 
-## 0.3.4
+## 2026-12-17 — Package metadata and documentation
 
-- Update ESLint to 10.17.0, typescript-eslint to 8.76.0, @types/node to 24.19.5 and rimraf to 6.1.5.
-- Mettre à jour ESLint en 10.17.0, typescript-eslint en 8.76.0, @types/node en 24.19.5 et rimraf en 6.1.5.
+- Use the public alias for package authorship and copyright. Refer to the manifest for compatibility and to npm for releases. Run development commands from the project directory.
+- Utiliser le pseudonyme public pour le paquet et la licence. Renvoyer au manifeste pour la compatibilité et à npm pour les publications. Exécuter les commandes de développement depuis le dossier du projet.
 
-## 0.3.3
+## 2026-12-17 — Development tools
 
-- Include the full Apache-2.0 license in the npm package.
-- Update development dependencies, including Homebridge 2.5.1, TypeScript 6, and Vitest 5.
-- Inclure le texte complet de la licence Apache-2.0 dans le paquet npm.
-- Mettre à jour les dépendances de développement, dont Homebridge 2.5.1, TypeScript 6 et Vitest 5.
+- Update ESLint, typescript-eslint, @types/node and rimraf.
+- Mettre à jour ESLint, typescript-eslint, @types/node et rimraf.
 
-## 0.3.2
+## 2026-12-04 — License and dependencies
 
-- Validate the plugin on Node.js 26 with Homebridge 2.5.0.
-- Valider le plugin sous Node.js 26 avec Homebridge 2.5.0.
+- Include the full Apache License in the npm package.
+- Update development dependencies, including Homebridge, TypeScript and Vitest.
+- Inclure le texte complet de la licence Apache dans le paquet npm.
+- Mettre à jour les dépendances de développement, dont Homebridge, TypeScript et Vitest.
 
-## 0.3.1
+## 2026-11-21 — Node.js compatibility
+
+- Validate the expanded Node.js support range with Homebridge.
+- Valider la prise en charge de nouvelles versions de Node.js avec Homebridge.
+
+## 2026-11-20 — Activity control tests
 
 - Add tests for HomeKit activity switches, TV input selection and the All Off option.
 - Ajoute des tests pour les interrupteurs d’activité HomeKit, la sélection d’une entrée TV et l’option All Off.
 
-## 0.3.0
+## iOS app support
 
-- Promotes `0.3.0-beta.1` to stable: integrated opt-in iOS proxy, exclusive session arbitration, automatic activity synchronization and preservation of cached accessories after incomplete startup discovery. No runtime changes from beta.1.
+- Promotes the iOS beta to stable with the integrated opt-in iOS proxy, exclusive session arbitration, automatic activity synchronization and preservation of cached accessories after incomplete startup discovery. No runtime changes from the beta.
 - Documents the successful user test on a real iPhone/X1S with Docker host networking, including app termination/reopening and automatic Homebridge restoration. Broader hardware/network scenarios remain unverified; the iOS option remains experimental and disabled by default.
-- Publie `0.3.0-beta.1` en version stable : proxy iOS intégré facultatif, arbitrage exclusif, synchronisation automatique et conservation des accessoires après une découverte initiale incomplète. Aucun changement du fonctionnement par rapport à beta.1.
+- La version stable inclut le proxy iOS facultatif, l’arbitrage exclusif, la synchronisation automatique et la conservation des accessoires après une découverte initiale incomplète. Aucun changement du fonctionnement par rapport à la bêta.
 - Documente l’essai utilisateur réussi sur iPhone/X1S réel sous Docker host et ses limites. L’option iOS reste expérimentale et désactivée par défaut.
 
-## 0.3.0-beta.1
+## Cached accessories on startup
 
 - Preserves cached HomeKit accessories when initial hub discovery fails or returns an empty list. A later successful synchronization reconciles accessories and restores their activity states automatically. Commands are rejected while discovery is incomplete and are never replayed.
 - Conserve les accessoires HomeKit en cache après un échec ou un résultat vide de découverte. Une synchronisation réussie les réconcilie automatiquement et restaure leurs états. Les commandes sont refusées pendant cette attente et ne sont jamais rejouées.
 - Adds platform regression tests covering cache preservation, recovery, state synchronization and intentional accessory removal.
 
-## 0.3.0-beta.0
+## Experimental iOS proxy
 
 - Adds an opt-in experimental integrated iOS app proxy (`appCompatibility`, default `false`) and optional LAN interface selection. Uses the real X1S banner identity for UDP discovery; no extra dependency, service or HomeKit UUID change.
 - Adds exclusive session ownership, explicit HomeKit command rejection during app sessions, framed bidirectional relay, bounded buffering, shutdown cleanup and automatic activity-state restoration after TCP closure.
@@ -43,22 +48,22 @@
 - Ajoute un proxy iOS intégré expérimental, facultatif et désactivé par défaut, avec arbitrage des sessions et restauration automatique des états HomeKit. L’identité X1S réelle est conservée.
 - Documente les limites de découverte, Docker et connexions directes mémorisées, ainsi que les essais nécessaires sur un véritable iPhone/X1S. Aucune compatibilité matérielle complète n’est annoncée.
 
-## 0.2.2
+## 2026-11-07 — State update documentation
 
 - Clarifies in the README and wiki that HomeKit activity state updates are triggered by X1S hub events. Documentation only.
 
-## 0.2.1
+## 2026-10-18 — Cached accessory names
 
-- Promotes the cached accessory name correction from `0.2.1-alpha.0` to stable.
+- Promotes the cached accessory name correction from the alpha to stable.
 - Uses Homebridge `updateDisplayName()` when restoring cached activity switches and the optional Television accessory.
 - Keeps the external Television accessory migration planned in `ROADMAP.md`.
 
-## 0.2.1-alpha.0
+## 2026-10-18 — Beta display name fix
 
 - Uses Homebridge `updateDisplayName()` when restoring cached activity switches and the optional Television accessory to keep platform and HAP accessory names synchronized.
 - Records the planned external Television accessory migration in `ROADMAP.md`; Television publishing is unchanged in this alpha.
 
-## 0.2.0
+## 2026-10-01 — Event-driven state
 
 - Promotes the event-driven SofaBaton X1S state architecture from alpha to stable.
 - Replaces periodic activity polling with a persistent X1S TCP connection.
@@ -66,31 +71,31 @@
 - Adds reconnect backoff, shutdown cleanup, and deterministic socket tests for the event-driven flow.
 - Removes the `pollIntervalSeconds` configuration option.
 
-## 0.2.0-alpha.0
+## 2026-09-29 — Persistent hub connection
 
 - Replaces periodic activity polling with a persistent X1S TCP connection.
 - Refreshes activity state from hub `ACK_READY` events instead of `REQ_ACTIVITIES` every minute.
 - Adds reconnect backoff, shutdown cleanup, and deterministic socket tests for the event-driven flow.
 - Removes the `pollIntervalSeconds` configuration option.
 
-## 0.1.4
+## 2026-09-20 — Television characteristics
 
 - Stops setting the Television-only `ConfiguredName` characteristic on activity Switch services to avoid Homebridge warnings.
 
-## 0.1.3
+## 2026-09-20 — Blank activity rows
 
 - Ignores blank Homebridge UI manual activity rows even when the UI sends the default activation key code.
 
-## 0.1.2
+## 2026-09-19 — Hub address validation
 
 - Handles invalid `hubIp` values gracefully by ignoring them with a warning instead of attempting X1S network discovery during Homebridge startup.
 - Prevents orphaned callback wait promises when X1S discovery fails before the hub opens a TCP session.
 
-## 0.1.1
+## 2026-09-19 — HAP support
 
 - Declares the `supports-hap` package keyword required by the Homebridge plugin registry for HAP/HomeKit accessories.
 
-## 0.1.0
+## 2026-09-19 — First stable release
 
 - First stable release.
 - Refreshes HomeKit activity state from the X1S hub so physical remote or SofaBaton app changes update activity switches and the optional Television accessory.
@@ -99,43 +104,43 @@
 - Aligns README and wiki documentation with the current activity switch behavior, stable installation path, and X1S discovery notes.
 - Allows an incomplete Homebridge UI configuration to start without publishing accessories until `hubIp` or `manualActivities` are configured.
 
-## 0.1.0-alpha.8
+## 2026-09-13 — Catalog frame parsing
 
 - Parses multiple X1S activity catalog frames from a single TCP packet so activity IDs stay matched to the correct names.
 
-## 0.1.0-alpha.7
+## 2026-09-13 — Activity switch state
 
 - Exposes activity switches by default and keeps the active activity switch on until it is turned off.
 - Treats manual activity key code 0 as the X1S POWER_ON command to avoid inert manually entered activities.
 
-## 0.1.0-alpha.6
+## 2026-09-12 — Power command
 
 - Uses the X1S POWER_ON command code when starting activities from HomeKit.
 
-## 0.1.0-alpha.5
+## 2026-09-12 — Empty manual entries
 
 - Ignores blank manual activity rows emitted by Homebridge UI during discovery-only setup.
 
-## 0.1.0-alpha.4
+## 2026-09-12 — Discovery-only setup
 
 - Allows saving a discovery-only Homebridge UI configuration without manual activities.
 
-## 0.1.0-alpha.3
+## 2026-09-12 — Pairing stability
 
 - Completes required HomeKit Television and InputSource characteristics for pairing stability.
 
-## 0.1.0-alpha.2
+## 2026-09-12 — Empty catalogs
 
 - Avoids publishing an empty Television accessory when no X1S activities are available.
 - Initializes the Television active state and active input identifier from the first discovered or manual activity.
 
-## 0.1.0-alpha.1
+## 2026-09-12 — Automatic discovery
 
 - Adds automatic local X1S activity catalog discovery.
 - Keeps `manualActivities` as fallback and override entries when discovery is enabled.
 - Adds protocol parsing tests based on real X1S activity catalog frames.
 
-## 0.1.0-alpha.0
+## Initial platform
 
 - Initial alpha implementation for SofaBaton X1S activity control.
 - Adds Homebridge dynamic platform registration.

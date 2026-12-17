@@ -43,12 +43,7 @@ Exact versions use:
 
 The publish workflow accepts tags matching `v*.*.*`.
 
-The tag must match `package.json` exactly:
-
-```text
-package.json: 0.1.0-alpha.1
-git tag: v0.1.0-alpha.1
-```
+Prefix the version from `package.json` with `v` to form the Git tag.
 
 Beta tags use the npm `beta` dist-tag and other prerelease tags use `alpha`. Both create prerelease GitHub Releases. Stable tags publish with the npm `latest` dist-tag and create latest GitHub Releases.
 
@@ -123,12 +118,7 @@ Les versions exactes utilisent :
 
 Le workflow de publication accepte les tags correspondant a `v*.*.*`.
 
-Le tag doit correspondre exactement a `package.json` :
-
-```text
-package.json : 0.1.0-alpha.1
-tag git : v0.1.0-alpha.1
-```
+Pour former le tag Git, ajoutez `v` devant la version inscrite dans `package.json`.
 
 Les tags bêta publient sous `beta` et les autres préversions sous `alpha`. Les deux créent des GitHub Releases en préversion. Les tags stables publient avec le dist-tag npm `latest` et creent des GitHub Releases latest.
 

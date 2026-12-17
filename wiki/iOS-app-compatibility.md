@@ -2,7 +2,7 @@
 
 ## English — analysis and implementation status
 
-Opt-in experimental feature included in stable `0.3.0`. A user test on 2026-11-11 with a real iPhone/X1S and Homebridge in Docker host networking confirmed app operation and repeated termination/reopening. Logs showed exclusive app sessions followed by automatic Homebridge restoration and activity synchronization. The current implementation is based on reviewed source code and documented observations, not a packet capture from this installation. No X1 or X2 compatibility is claimed.
+Opt-in experimental feature included in the stable release. A user test on 2026-11-11 with a real iPhone/X1S and Homebridge in Docker host networking confirmed app operation and repeated termination/reopening. Logs showed exclusive app sessions followed by automatic Homebridge restoration and activity synchronization. The current implementation is based on reviewed source code and documented observations, not a packet capture from this installation. No X1 or X2 compatibility is claimed.
 
 ### Evidence reviewed
 
@@ -69,7 +69,7 @@ Automated tests use loopback hub/app simulations and an injected unicast destina
 
 ## Français — fonctionnement et limites
 
-Fonction facultative expérimentale incluse dans la version stable `0.3.0`. Un essai utilisateur du 11 novembre 2026 sur un véritable iPhone/X1S, avec Homebridge dans Docker en réseau host, a confirmé le fonctionnement de l’app et ses fermetures/réouvertures répétées. Les logs montrent les sessions exclusives, puis la restauration automatique de Homebridge et la synchronisation des activités. Les preuves sont les sources et observations publiées citées ci-dessus. Le dépôt Homebridge a été examiné intégralement : sources, configuration, tests existants, cycle de vie, documentation et chaînes de validation/publication. Le client existant ne possédait ni découverte pour l’app ni relais ni arbitrage iOS. Les observations X1 ou X2 ne sont pas considérées comme des validations X1S.
+Fonction facultative expérimentale incluse dans la version stable. Un essai utilisateur du 11 novembre 2026 sur un véritable iPhone/X1S, avec Homebridge dans Docker en réseau host, a confirmé le fonctionnement de l’app et ses fermetures/réouvertures répétées. Les logs montrent les sessions exclusives, puis la restauration automatique de Homebridge et la synchronisation des activités. Les preuves sont les sources et observations publiées citées ci-dessus. Le dépôt Homebridge a été examiné intégralement : sources, configuration, tests existants, cycle de vie, documentation et chaînes de validation/publication. Le client existant ne possédait ni découverte pour l’app ni relais ni arbitrage iOS. Les observations X1 ou X2 ne sont pas considérées comme des validations X1S.
 
 ### Architecture et découverte
 
@@ -119,9 +119,9 @@ Les tests automatisés simulent le hub et l’app sur loopback. La réponse de d
 
 ## Recovery after incomplete discovery / Reprise après une découverte incomplète
 
-Since `0.3.0-beta.1`, a failed or empty startup discovery preserves cached HomeKit accessories. Commands are rejected until a nonempty catalog is successfully synchronized. Recovery automatically reconciles accessories and restores their states without replaying commands. Manual-only configuration keeps its existing removal behavior.
+A failed or empty startup discovery preserves cached HomeKit accessories. Commands are rejected until a nonempty catalog is successfully synchronized. Recovery automatically reconciles accessories and restores their states without replaying commands. Manual-only configuration keeps its existing removal behavior.
 
-Depuis `0.3.0-beta.1`, une découverte initiale échouée ou vide conserve les accessoires HomeKit en cache. Les commandes sont refusées jusqu’à la synchronisation réussie d’un catalogue non vide. La reprise réconcilie automatiquement les accessoires et restaure leurs états sans rejouer de commandes. La configuration manuelle seule conserve son comportement de suppression habituel.
+Une découverte initiale échouée ou vide conserve les accessoires HomeKit en cache. Les commandes sont refusées jusqu’à la synchronisation réussie d’un catalogue non vide. La reprise réconcilie automatiquement les accessoires et restaure leurs états sans rejouer de commandes. La configuration manuelle seule conserve son comportement de suppression habituel.
 
 ## Hardware test scope / Périmètre de l’essai matériel
 
