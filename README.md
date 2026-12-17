@@ -57,10 +57,9 @@ Install from Homebridge UI, or from the terminal:
 npm install -g homebridge-sofabaton-x1s
 ```
 
-For local development:
+For local development, run these commands from the root of the cloned repository.
 
 ```sh
-cd /Users/thierrylubrez/Developpements/homebridge-sofabaton-x1s
 npm install
 npm run build
 npm link
@@ -226,10 +225,9 @@ Installez depuis Homebridge UI ou depuis le terminal :
 npm install -g homebridge-sofabaton-x1s
 ```
 
-Pour tester localement :
+Pour tester le plugin localement, exécutez ces commandes à la racine du dépôt cloné.
 
 ```sh
-cd /Users/thierrylubrez/Developpements/homebridge-sofabaton-x1s
 npm install
 npm run build
 npm link

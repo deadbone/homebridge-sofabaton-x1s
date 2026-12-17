@@ -33,8 +33,9 @@ Do not start troubleshooting Homebridge until the SofaBaton app and remote are a
 
 Use a separate Homebridge user directory for development so production HomeKit pairings are not disturbed.
 
+Run these commands from the root of the cloned repository.
+
 ```sh
-cd /Users/thierrylubrez/Developpements/homebridge-sofabaton-x1s
 npm install
 npm run build
 npm link
@@ -74,8 +75,9 @@ Ne depannez pas Homebridge tant que l'app SofaBaton et la telecommande ne sont p
 
 Utilisez un repertoire utilisateur Homebridge separe pour le developpement afin de ne pas perturber les associations HomeKit de production.
 
+Exécutez ces commandes à la racine du dépôt cloné.
+
 ```sh
-cd /Users/thierrylubrez/Developpements/homebridge-sofabaton-x1s
 npm install
 npm run build
 npm link
