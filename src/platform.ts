@@ -14,6 +14,8 @@ export class SofaBatonX1SPlatform implements DynamicPlatformPlugin {
   public readonly accessories = new Map<string, PlatformAccessory>();
   public readonly logger: PluginLogger;
   public readonly configData: NormalizedPlatformConfig;
+  private hubId: string;
+  private readonly cachedUUIDs = new Map<string, string>();
   private readonly client?: SofaBatonX1SClient;
   private readonly activitySwitches = new Map<number, ActivitySwitchAccessory>();
   private activitiesById = new Map<number, NormalizedActivityConfig>();
@@ -40,6 +42,7 @@ export class SofaBatonX1SPlatform implements DynamicPlatformPlugin {
       this.preserveCache = true;
     }
 
+    this.hubId = this.configData.hubId;
     this.logger = new PluginLogger(log, this.configData.debugProtocol);
     if (this.configData.discovery && !this.configData.hubIp) {
       this.preserveCache = true;
@@ -142,18 +145,20 @@ export class SofaBatonX1SPlatform implements DynamicPlatformPlugin {
   public async activateAllOff(): Promise<void> {
     const id = this.configData.allOffActivityId;
     if (!this.configData.enableAllOff || id === undefined) {
-      return;
+      const { HapStatusError, HAPStatus } = this.api.hap;
+      throw new HapStatusError(HAPStatus.NOT_ALLOWED_IN_CURRENT_STATE);
     }
     await this.deactivateActivity({ id, name: 'All Off', keyCode: KEY_POWER_OFF });
     this.setActiveActivityId(undefined, 'HomeKit all-off command');
   }
 
   private async discoverAndRegisterAccessories(): Promise<void> {
+    this.restoreHubIdentity();
     const activities = await this.activitiesForRegistration();
     if (this.shuttingDown) { return; }
     this.activitiesById = new Map(activities.map((activity) => [activity.id, activity]));
     this.registerAccessories(activities);
-    if (!this.client || this.awaitingDiscovery) { this.rejectOfflineWrites(); }
+    if (!this.client || this.awaitingDiscovery || activities.length === 0) { this.rejectOfflineWrites(); }
     this.syncActiveActivityFromActivities(activities, 'startup discovery');
     if (!this.configData.discovery) { this.startEventConnection(); }
   }
@@ -229,7 +234,8 @@ export class SofaBatonX1SPlatform implements DynamicPlatformPlugin {
 
     if (activities.length === 0) {
       if (this.awaitingDiscovery || this.preserveCache) { return; }
-      this.logger.warn('No SofaBaton X1S activities available. Configure hubIp for discovery or add manualActivities. No accessories will be published until the plugin is configured.');
+      this.logger.warn('Discovery disabled with no manual activities. Keeping cached accessories unavailable until configured.');
+      return;
     } else if (this.configData.exposureMode === 'tv' || this.configData.exposureMode === 'both') {
       const uuid = this.uuidFor('tv');
       expectedUUIDs.add(uuid);
@@ -308,43 +314,63 @@ export class SofaBatonX1SPlatform implements DynamicPlatformPlugin {
 
   private registerOrRestoreTelevision(uuid: string, activities: readonly NormalizedActivityConfig[]): void {
     const existing = this.accessories.get(uuid);
-    if (existing) {
-      existing.updateDisplayName(this.configData.name);
-      existing.context.kind = 'television';
-      this.api.updatePlatformAccessories([existing]);
-      new X1STelevisionAccessory(this, existing, activities);
-      return;
-    }
-
-    const accessory = new this.api.platformAccessory(this.configData.name, uuid);
+    const accessory = existing ?? new this.api.platformAccessory(this.configData.name, uuid);
+    existing?.updateDisplayName(this.configData.name);
     accessory.context.kind = 'television';
-    new X1STelevisionAccessory(this, accessory, activities);
-    this.api.registerPlatformAccessories(PLUGIN_NAME, PLATFORM_NAME, [accessory]);
-    this.accessories.set(uuid, accessory);
+    accessory.context.hubId = this.hubId;
+    new X1STelevisionAccessory(this, accessory, activities, !this.awaitingDiscovery && !this.preserveCache);
+    if (existing) {
+      this.api.updatePlatformAccessories([existing]);
+    } else {
+      this.api.registerPlatformAccessories(PLUGIN_NAME, PLATFORM_NAME, [accessory]);
+      this.accessories.set(uuid, accessory);
+    }
   }
 
   private registerOrRestoreSwitch(uuid: string, activity: NormalizedActivityConfig): void {
     const displayName = sanitizeHomeKitName(activity.name);
     const existing = this.accessories.get(uuid);
-    if (existing) {
-      existing.updateDisplayName(displayName);
-      existing.context.kind = 'activity-switch';
-      existing.context.activityId = activity.id;
-      this.api.updatePlatformAccessories([existing]);
-      new ActivitySwitchAccessory(this, existing, activity);
-      return;
-    }
-
-    const accessory = new this.api.platformAccessory(displayName, uuid);
+    const accessory = existing ?? new this.api.platformAccessory(displayName, uuid);
+    existing?.updateDisplayName(displayName);
     accessory.context.kind = 'activity-switch';
     accessory.context.activityId = activity.id;
+    accessory.context.hubId = this.hubId;
     new ActivitySwitchAccessory(this, accessory, activity);
-    this.api.registerPlatformAccessories(PLUGIN_NAME, PLATFORM_NAME, [accessory]);
-    this.accessories.set(uuid, accessory);
+    if (existing) {
+      this.api.updatePlatformAccessories([existing]);
+    } else {
+      this.api.registerPlatformAccessories(PLUGIN_NAME, PLATFORM_NAME, [accessory]);
+      this.accessories.set(uuid, accessory);
+    }
+  }
+
+  private restoreHubIdentity(): void {
+    // Homebridge supplies all cached accessories before didFinishLaunching.
+    const automatic = !this.config.hubId;
+    if (automatic) {
+      for (const { context } of this.accessories.values()) {
+        if (typeof context.hubId === 'string' && context.hubId.trim()) {
+          this.hubId = context.hubId;
+          break;
+        }
+      }
+    }
+
+    // Legacy caches have no hub ID. If the IP changed during upgrade, the
+    // old seed cannot be recovered, but each role still has its original UUID.
+    for (const { context, UUID } of this.accessories.values()) {
+      if (context.hubId !== this.hubId && !(automatic && context.hubId === undefined)) { continue; }
+      const id: unknown = context.activityId;
+      if (context.kind === 'television') {
+        this.cachedUUIDs.set('tv', UUID);
+      } else if (context.kind === 'activity-switch' && typeof id === 'number' && Number.isInteger(id) && id >= 1 && id <= 255) {
+        this.cachedUUIDs.set(`activity-switch:${id}`, UUID);
+      }
+    }
   }
 
   private uuidFor(kind: string): string {
-    return this.api.hap.uuid.generate(`${ACCESSORY_UUID_NAMESPACE}:${this.configData.hubId}:${kind}`);
+    return this.cachedUUIDs.get(kind) ?? this.api.hap.uuid.generate(`${ACCESSORY_UUID_NAMESPACE}:${this.hubId}:${kind}`);
   }
 }
 

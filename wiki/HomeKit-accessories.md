@@ -19,6 +19,8 @@ Typical Home app flow:
 
 This matches how SofaBaton activities behave: they are modes for a media setup, not independent devices.
 
+At startup or after discovery recovers, the TV removes obsolete inputs once the catalog is complete. A nonempty manual list takes its place when discovery is off.
+
 ## Activity switches
 
 The plugin creates one persistent switch per activity.
@@ -59,6 +61,8 @@ Flux typique dans Maison :
 4. Le plugin envoie la commande d'activite correspondante au hub X1S.
 
 Cela correspond au fonctionnement des activites SofaBaton : ce sont des modes pour une installation multimedia, pas des appareils independants.
+
+Au démarrage ou à la reprise de la découverte, la TV retire les entrées obsolètes une fois le catalogue complet. Si la découverte est désactivée, une liste manuelle non vide sert de référence.
 
 ## Interrupteurs d'activites
 

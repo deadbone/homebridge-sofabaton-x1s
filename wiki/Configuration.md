@@ -66,16 +66,16 @@ Use `both` only as the legacy alias of `tv`:
 - `platform`: must be `SofaBatonX1S`.
 - `name`: Homebridge and HomeKit display name.
 - `hubIp`: X1S hub IP address.
-- `hubId`: stable HomeKit identity seed. Do not change it after pairing.
-- `discovery`: reads the local X1S activity catalog automatically. Default: `true`.
-- `localListenPort`: local TCP port used for the X1S callback. Default: `8200`.
+- `hubId` is optional. When blank, the plugin saves the initial ID with the Homebridge accessories and reuses their UUIDs across IP changes. Keep the cache and leave this field unchanged after pairing.
+- `discovery` reads the catalog by default. When disabled, a nonempty manual list removes omitted activities. An empty list keeps cached accessories and blocks their commands.
+- `localListenPort`: local TCP port used for the X1S callback. Default: `8200`. Only callbacks from `hubIp` are accepted, even with the iOS proxy disabled.
 - `exposureMode`: `switches`, `tv`, or `both`. Default: `switches`. Activity switches are always exposed; `tv` and `both` also add a Television accessory.
 - `manualActivities`: optional fallback or overrides for discovered activities.
 - `manualActivities[].id`: X1S activity id.
 - `manualActivities[].name`: HomeKit display name.
 - `manualActivities[].keyCode`: advanced activation key code. `0` and empty values use the X1S `POWER_ON` command.
 - `enableAllOff`: enables all-off behavior. Default: `false`.
-- `allOffActivityId`: activity id used for all-off when enabled.
+- `allOffActivityId` and `enableAllOff` are both required for TV power-off. Otherwise the plugin rejects the request and keeps the previous state.
 - `commandTimeoutSeconds`: command timeout. Default: `8`.
 - `retryIntervalSeconds` sets the delay after a failed startup or dropped connection. It defaults to 30 seconds and doubles after each failure up to five minutes.
 - `debugProtocol`: verbose protocol logs. Default: `false`.
@@ -147,16 +147,16 @@ Utilisez `both` seulement comme alias historique de `tv` :
 - `platform` : doit valoir `SofaBatonX1S`.
 - `name` : nom affiche dans Homebridge et HomeKit.
 - `hubIp` : adresse IP du hub X1S.
-- `hubId` : base d'identite HomeKit stable. Ne le changez pas apres l'association.
-- `discovery` : lit automatiquement le catalogue d'activites X1S local. Defaut : `true`.
-- `localListenPort` : port TCP local utilise pour le callback X1S. Defaut : `8200`.
+- `hubId` est facultatif. Si le champ est vide, le plugin conserve l’identifiant initial dans le cache des accessoires Homebridge et réutilise leurs UUID après un changement d’IP. Conservez le cache et laissez ce champ inchangé après l’association.
+- `discovery` lit le catalogue par défaut. Si vous désactivez cette option, une liste manuelle non vide retire les activités omises. Une liste vide conserve les accessoires en cache et bloque leurs commandes.
+- `localListenPort` : port TCP local utilise pour le callback X1S. Defaut : `8200`. Seules les connexions du hub provenant de `hubIp` sont acceptées, même sans le proxy iOS.
 - `exposureMode` : `switches`, `tv` ou `both`. Defaut : `switches`. Les interrupteurs d'activites sont toujours exposes ; `tv` et `both` ajoutent aussi un accessoire Television.
 - `manualActivities` : secours optionnel ou surcharge des activites detectees.
 - `manualActivities[].id` : identifiant d'activite X1S.
 - `manualActivities[].name` : nom affiche dans HomeKit.
 - `manualActivities[].keyCode` : code avance d'activation. `0` et les valeurs vides utilisent la commande X1S `POWER_ON`.
 - `enableAllOff` : active le comportement all-off. Defaut : `false`.
-- `allOffActivityId` : identifiant d'activite utilise pour all-off quand active.
+- `allOffActivityId` et `enableAllOff` sont nécessaires pour éteindre la TV depuis Maison. Sinon, le plugin refuse la commande et conserve l’état précédent.
 - `commandTimeoutSeconds` : delai maximal d'une commande. Defaut : `8`.
 - `retryIntervalSeconds` règle le délai après un échec au démarrage ou une déconnexion. Il vaut 30 secondes par défaut et double après chaque échec, dans la limite de cinq minutes.
 - `debugProtocol` : logs de protocole detailles. Defaut : `false`.

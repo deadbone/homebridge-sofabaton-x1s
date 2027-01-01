@@ -26,13 +26,13 @@
       "hubId": {
         "title": "Stable Hub ID",
         "type": "string",
-        "description": "Optional stable identifier used for HomeKit UUIDs. Do not change it after pairing."
+        "description": "Optional. When blank, Homebridge remembers the initial ID in its accessory cache across IP changes. Keep this field unchanged after pairing to preserve rooms and automations."
       },
       "discovery": {
         "title": "Enable Discovery",
         "type": "boolean",
         "default": true,
-        "description": "Automatically read the X1S activity catalog from the local hub when hubIp is configured."
+        "description": "Read activities from the hub. When disabled, a nonempty manual list replaces the catalog and removes omitted activities. With no manual activities, cached accessories stay unavailable until configured."
       },
       "appCompatibility": {
         "title": "Official iOS App Compatibility (Experimental)",
@@ -51,7 +51,7 @@
         "default": 8200,
         "minimum": 1,
         "maximum": 65535,
-        "description": "TCP port Homebridge opens while asking the X1S hub to connect back."
+        "description": "TCP callback port. Only connections from the configured hub IP are accepted."
       },
       "exposureMode": {
         "title": "HomeKit Exposure",
@@ -99,7 +99,7 @@
         "title": "Enable All Off",
         "type": "boolean",
         "default": false,
-        "description": "Disabled by default until the all-off path is validated on a real X1S."
+        "description": "TV power-off requires this option and an All Off Activity ID. Otherwise HomeKit rejects the request. Disabled by default pending hardware validation."
       },
       "allOffActivityId": {
         "title": "All Off Activity ID",

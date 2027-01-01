@@ -1,10 +1,10 @@
 # Homebridge SofaBaton X1S
 
-[![verified-by-homebridge](https://img.shields.io/badge/homebridge-verified-blueviolet?color=%23491F59&style=for-the-badge&logoColor=%23FFFFFF&logo=homebridge)](https://github.com/homebridge/homebridge/wiki/Verified-Plugins)
+[![certified-by-homebridge](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/homebridge/plugins/latest/assets/badges/homebridge-sofabaton-x1s.json&style=for-the-badge&logo=homebridge&logoColor=white&label=)](https://github.com/homebridge/plugins/wiki/Certified-by-Homebridge)
 
 Homebridge plugin for controlling SofaBaton X1S activities from Apple Home.
 
-This plugin is intentionally limited to the **SofaBaton X1S**. It does not claim support for X1, X2, U-series remotes, or future SofaBaton models, because those devices are not part of the test scope. It does not claim Homebridge Verified status unless that status is granted by the Homebridge project.
+This plugin is intentionally limited to the **SofaBaton X1S**. It does not claim support for X1, X2, U-series remotes, or future SofaBaton models, because those devices are not part of the test scope.
 
 ## Status
 
@@ -37,7 +37,7 @@ The phone and Homebridge must share a broadcast domain. UDP 8102 must be free; a
 
 The proxy uses the actual X1S banner identity, not a fabricated MAC. It does not intercept traffic still addressed directly to the physical hub: initial app rediscovery may be necessary, and automatic migration from a cached direct connection is not guaranteed. No mDNS discovery or readiness beacon is added for the app. Real-network testing must confirm endpoint selection and any additional iOS requirements.
 
-If the hub returns no activities or fewer than announced during startup, the plugin keeps cached accessories and retries automatically. Invalid settings such as duplicate manual IDs also preserve the cache. Fix the settings and restart Homebridge. Without a usable hub address or while discovery is pending, HomeKit reports a communication error for activity commands. Recovery never replays requests. A valid manual-only configuration still removes activities you delete.
+If the hub returns no activities or fewer than announced during startup, the plugin keeps cached accessories and retries automatically. Invalid settings such as duplicate manual IDs also preserve the cache. Fix the settings and restart Homebridge. Without a usable hub address or while discovery is pending, HomeKit reports a communication error for activity commands. Recovery never replays requests. With discovery off, a nonempty manual list removes omitted activities. An empty list keeps cached accessories but blocks commands until you configure activities or restore discovery and restart.
 
 Logs report proxy startup, app session changes, synchronization and failures; enable `debugProtocol` for client diagnostics. See the [bilingual analysis, network requirements and hardware validation procedure](https://github.com/deadbone/homebridge-sofabaton-x1s/blob/main/wiki/iOS-app-compatibility.md). Simulated socket tests do not establish hardware compatibility.
 
@@ -90,12 +90,14 @@ Do not change `hubId` or activity ids after pairing unless you are ready for Hom
 
 Turning an activity switch ON starts that activity directly. The active activity switch stays ON until you turn it OFF, start another activity, or the persistent X1S connection reports that the remote/app changed the current activity.
 
+At startup or after discovery recovers, the TV removes obsolete inputs once the catalog is complete. A nonempty manual list takes its place when discovery is off.
+
 ## Configuration Fields
 
 - `platform`: must be `SofaBatonX1S`.
 - `name`: display name shown in Homebridge and Apple Home.
 - `hubIp`: static IP address of the X1S hub.
-- `hubId`: stable identifier used for HomeKit UUIDs. Keep it stable.
+- `hubId` is optional. When blank, the plugin saves the initial ID with the Homebridge accessories and reuses their UUIDs across IP changes. Keep the cache and leave this field unchanged after pairing.
 - `discovery`: automatically reads activities from the local X1S hub. Enabled by default.
 - `exposureMode`: `switches`, `tv`, or `both`. Default: `switches`.
 - `manualActivities`: optional fallback or override list.
@@ -103,8 +105,8 @@ Turning an activity switch ON starts that activity directly. The active activity
 - `manualActivities[].name`: HomeKit display name.
 - `manualActivities[].keyCode`: advanced activation key code. `0` and empty values use the X1S `POWER_ON` command.
 - `enableAllOff`: enables the all-off behavior. Disabled by default until the path is validated on real X1S hardware.
-- `allOffActivityId`: activity id used for all-off when enabled.
-- `localListenPort`: local TCP callback port used by the X1S protocol.
+- `allOffActivityId` and `enableAllOff` are both required for TV power-off. Otherwise the plugin rejects the request and keeps the previous state.
+- `localListenPort`: local TCP callback port used by the X1S protocol. Only callbacks from `hubIp` are accepted, even with the iOS proxy disabled.
 - `commandTimeoutSeconds`: timeout for activity command attempts. Default: `8`.
 - `retryIntervalSeconds` sets the delay after a failed startup or dropped connection. It defaults to 30 seconds and doubles after each failure up to five minutes.
 - `debugProtocol`: verbose protocol logging for troubleshooting. Default: `false`.
@@ -171,7 +173,7 @@ See the GitHub Wiki for the setup tutorial and troubleshooting guide:
 
 Plugin Homebridge pour piloter les activités SofaBaton X1S depuis l’app Maison d’Apple.
 
-Ce plugin cible volontairement la **SofaBaton X1S uniquement**. Il ne promet pas de compatibilité avec les modèles X1, X2, la série U ou de futures télécommandes SofaBaton, car ces appareils ne font pas partie du périmètre de test. Il ne revendique pas le statut Homebridge Verified sauf si ce statut est accordé par le projet Homebridge.
+Ce plugin cible volontairement la **SofaBaton X1S uniquement**. Il ne promet pas de compatibilité avec les modèles X1, X2, la série U ou de futures télécommandes SofaBaton, car ces appareils ne font pas partie du périmètre de test.
 
 ## État
 
@@ -204,7 +206,7 @@ L’iPhone et Homebridge doivent partager le domaine de broadcast. UDP 8102 doit
 
 L’identité provient du banner X1S réel, sans MAC fabriquée. Le plugin n’intercepte pas les connexions encore adressées directement au hub : une redécouverte initiale dans l’app peut être nécessaire. La migration automatique depuis une adresse mémorisée n’est pas garantie. Ni découverte mDNS ni beacon de disponibilité ne sont ajoutés pour l’app ; leur nécessité éventuelle doit être vérifiée sur le matériel réel.
 
-Si le hub ne renvoie aucune activité au démarrage ou en renvoie moins que prévu, le plugin conserve les accessoires en cache et réessaie automatiquement. Une erreur de configuration comme un identifiant manuel en double préserve aussi le cache. Corrigez les réglages puis redémarrez Homebridge. Sans adresse de hub valide ou pendant la reprise de la découverte, HomeKit signale une erreur de communication pour les commandes d’activité. La reprise ne rejoue aucune commande. En mode manuel, une configuration valide continue de retirer les activités que vous supprimez.
+Si le hub ne renvoie aucune activité au démarrage ou en renvoie moins que prévu, le plugin conserve les accessoires en cache et réessaie automatiquement. Une erreur de configuration comme un identifiant manuel en double préserve aussi le cache. Corrigez les réglages puis redémarrez Homebridge. Sans adresse de hub valide ou pendant la reprise de la découverte, HomeKit signale une erreur de communication pour les commandes d’activité. La reprise ne rejoue aucune commande. Découverte désactivée, une liste manuelle non vide retire les activités omises. Une liste vide conserve les accessoires en cache et bloque les commandes jusqu’à la configuration d’activités ou la réactivation de la découverte, suivie d’un redémarrage.
 
 Les logs signalent démarrage, changements de session, synchronisation et erreurs ; `debugProtocol` active les diagnostics du client. Voir l’[analyse bilingue, les prérequis réseau et la procédure de validation matérielle](https://github.com/deadbone/homebridge-sofabaton-x1s/blob/main/wiki/iOS-app-compatibility.md). Les tests simulés ne valident pas la compatibilité matérielle.
 
@@ -257,12 +259,14 @@ Ne modifiez pas `hubId` ni les identifiants d’activités après l’associatio
 
 Activer un interrupteur démarre directement l’activité. L’interrupteur de l’activité active reste allumé jusqu’à extinction, démarrage d’une autre activité, ou détection d’un changement par le prochain rafraîchissement d’état X1S.
 
+Au démarrage ou à la reprise de la découverte, la TV retire les entrées obsolètes une fois le catalogue complet. Si la découverte est désactivée, une liste manuelle non vide sert de référence.
+
 ## Champs de configuration
 
 - `platform` : doit valoir `SofaBatonX1S`.
 - `name` : nom affiché dans Homebridge et Apple Maison.
 - `hubIp` : adresse IP statique du hub X1S.
-- `hubId` : identifiant stable utilisé pour les UUID HomeKit. Gardez-le stable.
+- `hubId` est facultatif. Si le champ est vide, le plugin conserve l’identifiant initial dans le cache des accessoires Homebridge et réutilise leurs UUID après un changement d’IP. Conservez le cache et laissez ce champ inchangé après l’association.
 - `discovery` : lit automatiquement les activités depuis le hub X1S local. Activé par défaut.
 - `exposureMode` : `switches`, `tv` ou `both`. Défaut : `switches`.
 - `manualActivities` : liste optionnelle de secours ou de surcharge.
@@ -270,8 +274,8 @@ Activer un interrupteur démarre directement l’activité. L’interrupteur de 
 - `manualActivities[].name` : nom affiché dans HomeKit.
 - `manualActivities[].keyCode` : code avancé d’activation. `0` et les valeurs vides utilisent la commande X1S `POWER_ON`.
 - `enableAllOff` : active le comportement all-off. Désactivé par défaut tant que le chemin n’est pas validé sur une vraie X1S.
-- `allOffActivityId` : identifiant utilisé pour all-off quand l’option est activée.
-- `localListenPort` : port TCP local utilisé par le protocole X1S.
+- `allOffActivityId` et `enableAllOff` sont nécessaires pour éteindre la TV depuis Maison. Sinon, le plugin refuse la commande et conserve l’état précédent.
+- `localListenPort` : port TCP local utilisé par le protocole X1S. Seules les connexions du hub provenant de `hubIp` sont acceptées, même sans le proxy iOS.
 - `commandTimeoutSeconds` : délai maximal pour les commandes d’activité. Défaut : `8`.
 - `retryIntervalSeconds` règle le délai après un échec au démarrage ou une déconnexion. Il vaut 30 secondes par défaut et double après chaque échec, dans la limite de cinq minutes.
 - `debugProtocol` : logs de protocole détaillés pour diagnostic. Défaut : `false`.

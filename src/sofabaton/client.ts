@@ -256,8 +256,7 @@ export class SofaBatonX1SClient {
     const listenPort = typeof address === 'object' && address ? address.port : this.options.listenPort;
     const controller = new AbortController();
     this.cancelConnection = () => controller.abort();
-    const socketPromise = waitForConnection(server, this.options.timeoutMs, controller.signal,
-      this.options.appCompatibility ? this.options.hubIp : undefined);
+    const socketPromise = waitForConnection(server, this.options.timeoutMs, controller.signal, this.options.hubIp);
     void socketPromise.catch(() => undefined);
     try {
       await sendCallMe(
@@ -569,7 +568,7 @@ export class SofaBatonX1SClient {
   }
 }
 
-function waitForConnection(server: net.Server, timeoutMs: number, signal: AbortSignal, hubIp?: string): Promise<net.Socket> {
+function waitForConnection(server: net.Server, timeoutMs: number, signal: AbortSignal, hubIp: string): Promise<net.Socket> {
   return new Promise((resolve, reject) => {
     let accepted = false;
     const cleanup = () => {
@@ -582,7 +581,7 @@ function waitForConnection(server: net.Server, timeoutMs: number, signal: AbortS
     const timer = setTimeout(() => fail(new Error('Timed out waiting for SofaBaton X1S hub callback connection.')), timeoutMs);
     signal.addEventListener('abort', abort, { once: true });
     server.on('connection', (socket) => {
-      if (signal.aborted || accepted || (hubIp && socket.remoteAddress !== hubIp)) {
+      if (signal.aborted || accepted || socket.remoteAddress !== hubIp) {
         socket.destroy();
         return;
       }

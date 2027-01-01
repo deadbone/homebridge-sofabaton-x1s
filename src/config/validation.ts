@@ -17,7 +17,7 @@ export class ConfigValidationError extends Error {
 export function normalizeConfig(config: PlatformConfig): NormalizedPlatformConfig {
   const name = nonEmptyString(config.name, 'name') ?? DEFAULT_PLATFORM_NAME;
   const hubIp = optionalHubIp(config.hubIp);
-  const hubId = nonEmptyString(config.hubId, 'hubId') ?? sanitizeId(hubIp ?? name);
+  const hubId = optionalString(config.hubId, 'hubId') ?? sanitizeId(hubIp ?? name);
   const exposureMode = exposure(config.exposureMode);
   const manualActivities = normalizeActivities(config.manualActivities);
 

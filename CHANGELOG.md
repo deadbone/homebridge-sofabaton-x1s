@@ -1,5 +1,25 @@
 # Changelog
 
+## 2027-01-01 — Beta · HomeKit identity and TV controls
+
+### English
+
+- Preserve cached switch and TV UUIDs across IP changes when `hubId` is omitted or empty. Keep the existing Homebridge cache when upgrading.
+- Keep cached accessories and reject commands when discovery is disabled with no manual activities. A nonempty manual list still removes omitted activities.
+- Accept TCP callbacks only from the configured hub IP in both connection modes.
+- Reject TV power-off unless All Off is enabled with an activity ID. Leave the previous state intact when rejected.
+- Remove obsolete TV inputs and their links when restoring a complete catalog or a nonempty manual list.
+- Display the dynamic Certified by Homebridge badge in the README.
+
+### Français
+
+- Conserver les UUID des interrupteurs et de la TV après un changement d’IP lorsque `hubId` est absent ou vide. Gardez le cache Homebridge lors de la mise à jour.
+- Conserver les accessoires en cache et refuser les commandes si la découverte est désactivée sans activité manuelle. Une liste manuelle non vide retire toujours les activités omises.
+- Accepter les connexions TCP de retour uniquement depuis l’IP configurée du hub dans les deux modes.
+- Refuser l’extinction de la TV sans option All Off activée et identifiant d’activité renseigné. Conserver l’état précédent en cas de refus.
+- Retirer les entrées TV obsolètes et leurs liens à la restauration d’un catalogue complet ou d’une liste manuelle non vide.
+- Afficher le badge dynamique Certified by Homebridge dans le README.
+
 ## 2027-01-01 — Stable · Discovery and HomeKit recovery
 
 ### English

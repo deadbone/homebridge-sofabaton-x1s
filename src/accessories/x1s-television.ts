@@ -9,6 +9,7 @@ export class X1STelevisionAccessory {
     private readonly platform: SofaBatonX1SPlatform,
     private readonly accessory: PlatformAccessory,
     private readonly activities: readonly NormalizedActivityConfig[],
+    pruneInputs = true,
   ) {
     const { Service, Characteristic } = this.platform.api.hap;
     this.televisionService = this.accessory.getService(Service.Television) ?? this.accessory.addService(Service.Television);
@@ -33,6 +34,16 @@ export class X1STelevisionAccessory {
       .onSet(() => {
         this.platform.logger.debug('Ignoring SofaBaton X1S TV remote key event.');
       });
+
+    if (pruneInputs) {
+      const expected = new Set(activities.map(activity => `activity-${activity.id}`));
+      for (const service of [...accessory.services]) {
+        if (service.UUID === Service.InputSource.UUID && service.subtype?.startsWith('activity-') && !expected.has(service.subtype)) {
+          this.televisionService.removeLinkedService(service);
+          accessory.removeService(service);
+        }
+      }
+    }
 
     for (const activity of this.activities) {
       const input = this.inputService(activity);
@@ -66,7 +77,7 @@ export class X1STelevisionAccessory {
   }
 
   private async handleActive(value: CharacteristicValue): Promise<void> {
-    if (value === this.platform.api.hap.Characteristic.Active.INACTIVE && this.platform.configData.enableAllOff) {
+    if (value === this.platform.api.hap.Characteristic.Active.INACTIVE) {
       await this.platform.activateAllOff();
     }
   }

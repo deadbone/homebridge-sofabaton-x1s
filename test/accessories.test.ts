@@ -8,10 +8,10 @@ import type { SofaBatonX1SPlatform } from '../src/platform.js';
 const movies = { id: 1, name: 'Movies', keyCode: 198 };
 const music = { id: 2, name: 'Music', keyCode: 199 };
 
-function makePlatform(enableAllOff = true) {
+function makePlatform() {
   return {
     api: { hap: { Characteristic, Service } },
-    configData: { name: 'SofaBaton X1S', enableAllOff },
+    configData: { name: 'SofaBaton X1S' },
     logger: { warn: vi.fn() },
     activeActivityId: undefined,
     isActivityActive: vi.fn<(id: number) => boolean>().mockReturnValue(false),
@@ -81,19 +81,23 @@ describe('X1STelevisionAccessory', () => {
     expect(television.getCharacteristic(Characteristic.Active).value).toBe(Characteristic.Active.ACTIVE);
   });
 
-  it.each([true, false])('uses All Off for a TV power-off only if enabled (%s)', async (enableAllOff) => {
-    const platform = makePlatform(enableAllOff);
-    const accessory = new Accessory('TV', uuid.generate('tv'));
-    const television = new X1STelevisionAccessory(
-      platform as unknown as SofaBatonX1SPlatform, accessory as unknown as PlatformAccessory, [movies, music],
-    );
-    television.updateState(music.id);
-    const active = accessory.getService(Service.Television)!.getCharacteristic(Characteristic.Active);
-    expect(active.value).toBe(Characteristic.Active.ACTIVE);
-    expect(platform.activateAllOff).not.toHaveBeenCalled();
-
-    await active.handleSetRequest(Characteristic.Active.INACTIVE);
-
-    expect(platform.activateAllOff).toHaveBeenCalledTimes(enableAllOff ? 1 : 0);
+  it('unlinks only obsolete activity inputs and only after a reliable catalog', () => {
+    const platform = makePlatform() as unknown as SofaBatonX1SPlatform;
+    const accessory = new Accessory('TV', uuid.generate('restored-tv'));
+    const tv = accessory as unknown as PlatformAccessory;
+    new X1STelevisionAccessory(platform, tv, [movies, music]);
+    const service = accessory.getService(Service.Television)!;
+    const obsolete = accessory.getServiceById(Service.InputSource, 'activity-1')!;
+    const retained = accessory.getServiceById(Service.InputSource, 'activity-2')!;
+    const other = accessory.addService(Service.InputSource, 'Other', 'other');
+    service.addLinkedService(other);
+    new X1STelevisionAccessory(platform, tv, [music], false);
+    expect(service.linkedServices).toContain(obsolete);
+    new X1STelevisionAccessory(platform, tv, [music]);
+    expect(accessory.services).not.toContain(obsolete);
+    expect(service.linkedServices).not.toContain(obsolete);
+    expect(service.linkedServices).toContain(other);
+    expect(service.linkedServices).toContain(retained);
+    expect(service.getCharacteristic(Characteristic.ActiveIdentifier).value).toBe(music.id);
   });
 });

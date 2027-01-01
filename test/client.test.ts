@@ -1,7 +1,7 @@
 import dgram from 'node:dgram';
 import net from 'node:net';
 import { setTimeout as delay } from 'node:timers/promises';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SofaBatonX1SClient } from '../src/sofabaton/client.js';
 import {
   OP_ACK_READY,
@@ -49,6 +49,24 @@ describe('SofaBatonX1SClient persistent connection', () => {
       { id: 102, name: 'Musique', keyCode: 198, active: false },
     ]);
     expect(activityEvents).toEqual([[{ id: 101, active: true }, { id: 102, active: false }]]);
+  });
+
+  it('rejects a foreign TCP peer before accepting the hub in standard mode', async () => {
+    hub = await FakeHub.start([{ id: 101, name: 'Films' }], 101);
+    const listener = net.createServer();
+    const foreign = new net.Socket();
+    Object.defineProperty(foreign, 'remoteAddress', { value: '192.0.2.55' });
+    hub.beforeCallback = () => listener.emit('connection', foreign);
+    const create = vi.spyOn(net, 'createServer').mockReturnValueOnce(listener);
+    try {
+      client = makeClient(hub);
+      await client.start();
+      expect(foreign.destroyed).toBe(true);
+      expect(hub.authRequests).toBe(1);
+    } finally {
+      create.mockRestore();
+      foreign.destroy();
+    }
   });
 
   it('refreshes activity state once when the hub emits ACK_READY', async () => {
@@ -225,6 +243,7 @@ function makeClient(
 class FakeHub {
   public activityRequests = 0;
   public ignoreCallbacks = false;
+  public beforeCallback?: () => void;
   public rowLimit?: number;
   public authRequests = 0;
   public connections = 0;
@@ -281,6 +300,7 @@ class FakeHub {
   private async listen(): Promise<void> {
     this.udp.on('message', (message) => {
       if (this.ignoreCallbacks) { return; }
+      this.beforeCallback?.();
       const listenPort = message.readUInt16BE(14);
       const socket = net.createConnection({ host: '127.0.0.1', port: listenPort });
       socket.on('connect', () => {
