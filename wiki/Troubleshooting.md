@@ -2,6 +2,10 @@
 
 ## English
 
+## Recovery at startup
+
+If the hub returns no activities or fewer than announced during startup, the plugin keeps cached accessories and retries automatically. Invalid settings such as duplicate manual IDs also preserve the cache. Fix the settings and restart Homebridge. Without a usable hub address or while discovery is pending, HomeKit reports a communication error for activity commands. Recovery never replays requests. A valid manual-only configuration still removes activities you delete.
+
 ## No accessory appears
 
 Check:
@@ -48,6 +52,10 @@ Changing `name` is safe. Changing `hubId` or activity ids creates new accessorie
 For the first validation, avoid Docker bridge networking. The X1S hub needs to connect back to Homebridge. If you must use Docker, use host networking or explicitly expose and route `localListenPort`.
 
 ## Francais
+
+## Reprise au démarrage
+
+Si le hub ne renvoie aucune activité au démarrage ou en renvoie moins que prévu, le plugin conserve les accessoires en cache et réessaie automatiquement. Une erreur de configuration comme un identifiant manuel en double préserve aussi le cache. Corrigez les réglages puis redémarrez Homebridge. Sans adresse de hub valide ou pendant la reprise de la découverte, HomeKit signale une erreur de communication pour les commandes d’activité. La reprise ne rejoue aucune commande. En mode manuel, une configuration valide continue de retirer les activités que vous supprimez.
 
 ## Aucun accessoire n'apparait
 

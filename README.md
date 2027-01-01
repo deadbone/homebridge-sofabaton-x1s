@@ -37,7 +37,7 @@ The phone and Homebridge must share a broadcast domain. UDP 8102 must be free; a
 
 The proxy uses the actual X1S banner identity, not a fabricated MAC. It does not intercept traffic still addressed directly to the physical hub: initial app rediscovery may be necessary, and automatic migration from a cached direct connection is not guaranteed. No mDNS discovery or readiness beacon is added for the app. Real-network testing must confirm endpoint selection and any additional iOS requirements.
 
-If startup discovery fails or returns no activities, cached HomeKit accessories are preserved. Commands are rejected until a successful synchronization restores the catalog and states; no commands are queued or replayed. Accessories already deleted by an earlier version can be recreated, but their previous Home app settings and automations may need repair.
+If the hub returns no activities or fewer than announced during startup, the plugin keeps cached accessories and retries automatically. Invalid settings such as duplicate manual IDs also preserve the cache. Fix the settings and restart Homebridge. Without a usable hub address or while discovery is pending, HomeKit reports a communication error for activity commands. Recovery never replays requests. A valid manual-only configuration still removes activities you delete.
 
 Logs report proxy startup, app session changes, synchronization and failures; enable `debugProtocol` for client diagnostics. See the [bilingual analysis, network requirements and hardware validation procedure](https://github.com/deadbone/homebridge-sofabaton-x1s/blob/main/wiki/iOS-app-compatibility.md). Simulated socket tests do not establish hardware compatibility.
 
@@ -106,7 +106,7 @@ Turning an activity switch ON starts that activity directly. The active activity
 - `allOffActivityId`: activity id used for all-off when enabled.
 - `localListenPort`: local TCP callback port used by the X1S protocol.
 - `commandTimeoutSeconds`: timeout for activity command attempts. Default: `8`.
-- `retryIntervalSeconds`: base reconnect delay after the persistent X1S TCP connection drops. Later failures back off up to five minutes. Default: `30`.
+- `retryIntervalSeconds` sets the delay after a failed startup or dropped connection. It defaults to 30 seconds and doubles after each failure up to five minutes.
 - `debugProtocol`: verbose protocol logging for troubleshooting. Default: `false`.
 - `assumeX1S`: development fallback only. Do not enable it to claim support for other SofaBaton models.
 
@@ -204,7 +204,7 @@ L’iPhone et Homebridge doivent partager le domaine de broadcast. UDP 8102 doit
 
 L’identité provient du banner X1S réel, sans MAC fabriquée. Le plugin n’intercepte pas les connexions encore adressées directement au hub : une redécouverte initiale dans l’app peut être nécessaire. La migration automatique depuis une adresse mémorisée n’est pas garantie. Ni découverte mDNS ni beacon de disponibilité ne sont ajoutés pour l’app ; leur nécessité éventuelle doit être vérifiée sur le matériel réel.
 
-Si la découverte au démarrage échoue ou ne renvoie aucune activité, les accessoires HomeKit en cache sont conservés. Les commandes sont refusées jusqu’à une synchronisation réussie du catalogue et des états ; aucune commande n’est mise en attente ni rejouée. Les accessoires déjà supprimés par une version précédente peuvent être recréés, mais leurs réglages et automatisations dans Maison peuvent nécessiter une réparation.
+Si le hub ne renvoie aucune activité au démarrage ou en renvoie moins que prévu, le plugin conserve les accessoires en cache et réessaie automatiquement. Une erreur de configuration comme un identifiant manuel en double préserve aussi le cache. Corrigez les réglages puis redémarrez Homebridge. Sans adresse de hub valide ou pendant la reprise de la découverte, HomeKit signale une erreur de communication pour les commandes d’activité. La reprise ne rejoue aucune commande. En mode manuel, une configuration valide continue de retirer les activités que vous supprimez.
 
 Les logs signalent démarrage, changements de session, synchronisation et erreurs ; `debugProtocol` active les diagnostics du client. Voir l’[analyse bilingue, les prérequis réseau et la procédure de validation matérielle](https://github.com/deadbone/homebridge-sofabaton-x1s/blob/main/wiki/iOS-app-compatibility.md). Les tests simulés ne valident pas la compatibilité matérielle.
 
@@ -273,7 +273,7 @@ Activer un interrupteur démarre directement l’activité. L’interrupteur de 
 - `allOffActivityId` : identifiant utilisé pour all-off quand l’option est activée.
 - `localListenPort` : port TCP local utilisé par le protocole X1S.
 - `commandTimeoutSeconds` : délai maximal pour les commandes d’activité. Défaut : `8`.
-- `retryIntervalSeconds` : délai de base pour les reconnexions après perte de la connexion TCP X1S persistante. Les échecs suivants utilisent un backoff jusqu’à cinq minutes. Défaut : `30`.
+- `retryIntervalSeconds` règle le délai après un échec au démarrage ou une déconnexion. Il vaut 30 secondes par défaut et double après chaque échec, dans la limite de cinq minutes.
 - `debugProtocol` : logs de protocole détaillés pour diagnostic. Défaut : `false`.
 - `assumeX1S` : option de développement uniquement. Ne l’activez pas pour revendiquer la prise en charge d’autres modèles SofaBaton.
 

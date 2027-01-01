@@ -19,6 +19,8 @@ export class SofaBatonX1SPlatform implements DynamicPlatformPlugin {
   private activitiesById = new Map<number, NormalizedActivityConfig>();
   private televisionAccessory?: X1STelevisionAccessory;
   private awaitingDiscovery = false;
+  private preserveCache = false;
+  private shuttingDown = false;
   public activeActivityId: number | undefined;
 
   public constructor(
@@ -35,10 +37,15 @@ export class SofaBatonX1SPlatform implements DynamicPlatformPlugin {
         log.error('Invalid SofaBaton X1S configuration: %s', error instanceof Error ? error.message : String(error));
       }
       this.configData = disabledConfig(config);
+      this.preserveCache = true;
     }
 
     this.logger = new PluginLogger(log, this.configData.debugProtocol);
+    if (this.configData.discovery && !this.configData.hubIp) {
+      this.preserveCache = true;
+    }
     if (hasIgnoredHubIp(config, this.configData)) {
+      this.preserveCache = true;
       this.logger.warn('Ignoring invalid SofaBaton X1S hubIp. Configure a valid IPv4 address before enabling discovery or sending commands.');
     }
     if (this.configData.hubIp) {
@@ -80,6 +87,7 @@ export class SofaBatonX1SPlatform implements DynamicPlatformPlugin {
     });
 
     this.api.on('shutdown', () => {
+      this.shuttingDown = true;
       this.client?.stop();
     });
   }
@@ -104,14 +112,10 @@ export class SofaBatonX1SPlatform implements DynamicPlatformPlugin {
   }
 
   public async activateActivity(activity: NormalizedActivityConfig): Promise<void> {
-    this.assertDiscoveryReady();
-    if (!this.client) {
-      this.logger.warn('[%s] Cannot send activity command because hubIp is not configured.', activity.name);
-      return;
-    }
+    const client = this.commandClient();
     this.logger.info('[%s] Starting SofaBaton X1S activity id %s', activity.name, activity.id);
     try {
-      await this.client.activateActivity(activity.id, activity.keyCode);
+      await client.activateActivity(activity.id, activity.keyCode);
       this.setActiveActivityId(activity.id, 'HomeKit command');
       this.logger.info('[%s] SofaBaton X1S command sent', activity.name);
     } catch (error) {
@@ -121,14 +125,10 @@ export class SofaBatonX1SPlatform implements DynamicPlatformPlugin {
   }
 
   public async deactivateActivity(activity: NormalizedActivityConfig): Promise<void> {
-    this.assertDiscoveryReady();
-    if (!this.client) {
-      this.logger.warn('[%s] Cannot send activity off command because hubIp is not configured.', activity.name);
-      return;
-    }
+    const client = this.commandClient();
     this.logger.info('[%s] Stopping SofaBaton X1S activity id %s', activity.name, activity.id);
     try {
-      await this.client.activateActivity(activity.id, KEY_POWER_OFF);
+      await client.activateActivity(activity.id, KEY_POWER_OFF);
       if (this.activeActivityId === activity.id) {
         this.setActiveActivityId(undefined, 'HomeKit off command');
       }
@@ -150,10 +150,12 @@ export class SofaBatonX1SPlatform implements DynamicPlatformPlugin {
 
   private async discoverAndRegisterAccessories(): Promise<void> {
     const activities = await this.activitiesForRegistration();
+    if (this.shuttingDown) { return; }
     this.activitiesById = new Map(activities.map((activity) => [activity.id, activity]));
     this.registerAccessories(activities);
+    if (!this.client || this.awaitingDiscovery) { this.rejectOfflineWrites(); }
     this.syncActiveActivityFromActivities(activities, 'startup discovery');
-    this.startEventConnection();
+    if (!this.configData.discovery) { this.startEventConnection(); }
   }
 
   private async activitiesForRegistration(): Promise<readonly NormalizedActivityConfig[]> {
@@ -177,10 +179,26 @@ export class SofaBatonX1SPlatform implements DynamicPlatformPlugin {
     }
   }
 
-  private assertDiscoveryReady(): void {
+  private rejectOfflineWrites(): void {
+    // Without a handler, cached characteristics would accept writes locally.
+    const { Service, Characteristic, HapStatusError, HAPStatus } = this.api.hap;
+    const unavailable = () => { throw new HapStatusError(HAPStatus.SERVICE_COMMUNICATION_FAILURE); };
+    for (const accessory of this.accessories.values()) {
+      accessory.getService(Service.Switch)?.getCharacteristic(Characteristic.On).onSet(unavailable);
+      const tv = accessory.getService(Service.Television);
+      tv?.getCharacteristic(Characteristic.Active).onSet(unavailable);
+      tv?.getCharacteristic(Characteristic.ActiveIdentifier).onSet(unavailable);
+    }
+  }
+
+  private commandClient(): SofaBatonX1SClient {
+    if (this.shuttingDown || !this.client) {
+      throw new Error('SofaBaton X1S hub is unavailable. Check hubIp and platform configuration.');
+    }
     if (this.awaitingDiscovery) {
       throw new Error('X1S activity discovery is unavailable; cached accessories are preserved, but commands are not queued.');
     }
+    return this.client;
   }
 
   private mergeActivities(discovered: readonly SofaBatonActivity[]): readonly NormalizedActivityConfig[] {
@@ -210,17 +228,9 @@ export class SofaBatonX1SPlatform implements DynamicPlatformPlugin {
     const expectedUUIDs = new Set<string>();
 
     if (activities.length === 0) {
-      if (this.awaitingDiscovery) { return; }
+      if (this.awaitingDiscovery || this.preserveCache) { return; }
       this.logger.warn('No SofaBaton X1S activities available. Configure hubIp for discovery or add manualActivities. No accessories will be published until the plugin is configured.');
-      for (const [uuid, accessory] of this.accessories) {
-        this.logger.info('Removing stale accessory from cache: %s', accessory.displayName);
-        this.api.unregisterPlatformAccessories(PLUGIN_NAME, PLATFORM_NAME, [accessory]);
-        this.accessories.delete(uuid);
-      }
-      return;
-    }
-
-    if (this.configData.exposureMode === 'tv' || this.configData.exposureMode === 'both') {
+    } else if (this.configData.exposureMode === 'tv' || this.configData.exposureMode === 'both') {
       const uuid = this.uuidFor('tv');
       expectedUUIDs.add(uuid);
       this.registerOrRestoreTelevision(uuid, activities);
@@ -232,7 +242,7 @@ export class SofaBatonX1SPlatform implements DynamicPlatformPlugin {
       this.registerOrRestoreSwitch(uuid, activity);
     }
 
-    if (this.awaitingDiscovery) { return; }
+    if (this.awaitingDiscovery || this.preserveCache) { return; }
     for (const [uuid, accessory] of this.accessories) {
       if (!expectedUUIDs.has(uuid)) {
         this.logger.info('Removing stale accessory from cache: %s', accessory.displayName);

@@ -77,7 +77,7 @@ Use `both` only as the legacy alias of `tv`:
 - `enableAllOff`: enables all-off behavior. Default: `false`.
 - `allOffActivityId`: activity id used for all-off when enabled.
 - `commandTimeoutSeconds`: command timeout. Default: `8`.
-- `retryIntervalSeconds`: base reconnect delay after the persistent X1S TCP connection drops. Later failures back off up to five minutes. Default: `30`.
+- `retryIntervalSeconds` sets the delay after a failed startup or dropped connection. It defaults to 30 seconds and doubles after each failure up to five minutes.
 - `debugProtocol`: verbose protocol logs. Default: `false`.
 - `assumeX1S`: development fallback only. Do not enable it to claim support for other SofaBaton models.
 
@@ -158,6 +158,6 @@ Utilisez `both` seulement comme alias historique de `tv` :
 - `enableAllOff` : active le comportement all-off. Defaut : `false`.
 - `allOffActivityId` : identifiant d'activite utilise pour all-off quand active.
 - `commandTimeoutSeconds` : delai maximal d'une commande. Defaut : `8`.
-- `retryIntervalSeconds` : delai de base pour les reconnexions apres perte de la connexion TCP X1S persistante. Les echecs suivants utilisent un backoff jusqu'a cinq minutes. Defaut : `30`.
+- `retryIntervalSeconds` règle le délai après un échec au démarrage ou une déconnexion. Il vaut 30 secondes par défaut et double après chaque échec, dans la limite de cinq minutes.
 - `debugProtocol` : logs de protocole detailles. Defaut : `false`.
 - `assumeX1S` : option de developpement uniquement. Ne l'activez pas pour revendiquer la prise en charge d'autres modeles SofaBaton.

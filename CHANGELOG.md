@@ -1,5 +1,10 @@
 # Changelog
 
+## 2027-01-01 — Beta · Discovery and HomeKit recovery
+
+- Preserve cached accessories on invalid settings and incomplete startup catalogs. Retry failed connections from the first attempt. Report unavailable commands to HomeKit and restore controls without sending TV commands.
+- Conserver les accessoires en cache si les réglages sont invalides ou le catalogue initial incomplet. Relancer la connexion dès le premier échec. Signaler les commandes impossibles à HomeKit et rétablir les contrôles sans envoyer de commande TV.
+
 ## 2026-12-17 — Package metadata and documentation
 
 - Use the public alias for package authorship and copyright. Refer to the manifest for compatibility and to npm for releases. Run development commands from the project directory.

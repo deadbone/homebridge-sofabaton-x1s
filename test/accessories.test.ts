@@ -48,6 +48,22 @@ describe('ActivitySwitchAccessory', () => {
 });
 
 describe('X1STelevisionAccessory', () => {
+  it('restores a cached TV after recovery without sending input or power commands', async () => {
+    const platform = makePlatform();
+    const accessory = new Accessory('TV', uuid.generate('restored-tv'));
+    for (const activities of [[movies], [movies, music]]) {
+      new X1STelevisionAccessory(
+        platform as unknown as SofaBatonX1SPlatform, accessory as unknown as PlatformAccessory, activities,
+      );
+    }
+    await new Promise(setImmediate);
+    expect(platform.activateActivity).not.toHaveBeenCalled();
+    expect(platform.activateAllOff).not.toHaveBeenCalled();
+    const input = accessory.getService(Service.Television)!.getCharacteristic(Characteristic.ActiveIdentifier);
+    await input.handleSetRequest(music.id);
+    expect(platform.activateActivity).toHaveBeenCalledExactlyOnceWith(music);
+  });
+
   it('activates the activity selected by its input identifier', async () => {
     const platform = makePlatform();
     const accessory = new Accessory('TV', uuid.generate('tv'));

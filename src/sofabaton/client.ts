@@ -141,8 +141,8 @@ export class SofaBatonX1SClient {
       if (this.stopped || this.epoch !== epoch) { throw new Error('X1S startup cancelled.'); }
       return this.connectAndSynchronize('initial synchronization');
     }).catch((error: unknown) => {
-      if (this.options.appCompatibility && !this.stopped && this.epoch === epoch) {
-        this.session.transition('ERROR');
+      if (!this.stopped && this.epoch === epoch) {
+        if (this.options.appCompatibility) { this.session.transition('ERROR'); }
         this.scheduleReconnect();
       }
       throw error;
@@ -363,6 +363,10 @@ export class SofaBatonX1SClient {
       return;
     }
 
+    // Even an unreadable row can advertise a larger catalog.
+    if (payload.length >= 4 && payload[3] > 0) {
+      pending.expectedRows = Math.max(pending.expectedRows ?? 0, payload[3]);
+    }
     const activity = parseActivityCatalogFrame(raw);
     if (!activity) {
       this.options.debug?.(`Ignoring unparsable X1S activity row: ${raw.toString('hex')}`);
@@ -370,9 +374,6 @@ export class SofaBatonX1SClient {
     }
 
     pending.activities.set(activity.id, activity);
-    if (payload.length >= 4 && payload[3] > 0) {
-      pending.expectedRows = payload[3];
-    }
     this.options.debug?.(`X1S activity row ${activity.id}: ${activity.name}${activity.active === undefined ? '' : activity.active ? ' (active)' : ' (inactive)'}`);
 
     if (pending.expectedRows !== undefined && pending.activities.size >= pending.expectedRows) {
@@ -421,7 +422,7 @@ export class SofaBatonX1SClient {
       };
       this.pendingActivityRequest.timeoutTimer = setTimeout(() => {
         this.rejectPendingActivityRequest(new Error('Timed out waiting for SofaBaton X1S activity rows.'));
-        if (this.options.appCompatibility) { socket.destroy(); }
+        socket.destroy();
       }, this.options.timeoutMs);
       this.resetPendingQuietTimer();
       this.options.debug?.(`Requesting X1S activities: ${source}`);
@@ -457,8 +458,8 @@ export class SofaBatonX1SClient {
     if (pending.timeoutTimer) {
       clearTimeout(pending.timeoutTimer);
     }
-    if (this.options.appCompatibility && (pending.activities.size === 0
-      || (pending.expectedRows !== undefined && pending.activities.size < pending.expectedRows))) {
+    if (pending.activities.size === 0
+      || (pending.expectedRows !== undefined && pending.activities.size < pending.expectedRows)) {
       pending.reject(new Error('Incomplete X1S activity synchronization; HomeKit state was not restored.'));
       this.socket?.destroy();
       return;

@@ -132,6 +132,51 @@ describe('SofaBatonX1SClient persistent connection', () => {
     expect(hub.activityRequests).toBe(2);
   });
 
+  it.each([0, 1])('rejects %i of two rows and publishes only the complete retry', async (count) => {
+    hub = await FakeHub.start([{ id: 101, name: 'Films' }, { id: 102, name: 'Music' }], 102);
+    hub.rowLimit = count;
+    const reports: number[][] = [];
+    client = makeClient(hub, {
+      timeoutMs: 2500,
+      reconnectBaseMs: 150,
+      onActivities: rows => reports.push(rows.map(row => row.id)),
+    });
+
+    await expect(client.start()).rejects.toThrow('Incomplete X1S');
+    expect(reports).toEqual([]);
+    hub.rowLimit = undefined;
+    await waitFor(() => reports.length > 0, 2000);
+    expect(reports).toEqual([[101, 102]]);
+    expect(hub.connections).toBe(2);
+    expect(hub.activations).toEqual([]);
+  });
+
+  it('retries an initial callback timeout without a second start or command', async () => {
+    hub = await FakeHub.start([{ id: 101, name: 'Films' }], 101);
+    hub.ignoreCallbacks = true;
+    const reports: number[] = [];
+    client = makeClient(hub, {
+      timeoutMs: 400, reconnectBaseMs: 150,
+      onActivities: rows => reports.push(rows.length),
+    });
+    await expect(client.start()).rejects.toThrow('callback connection');
+    hub.ignoreCallbacks = false;
+    await waitFor(() => reports.length === 1, 2000);
+    expect(hub.connections).toBe(1);
+    expect(hub.activations).toEqual([]);
+  });
+
+  it('cancels the startup retry when stopped', async () => {
+    hub = await FakeHub.start([{ id: 101, name: 'Films' }], 101);
+    hub.ignoreCallbacks = true;
+    client = makeClient(hub, { timeoutMs: 250, reconnectBaseMs: 100 });
+    await expect(client.start()).rejects.toThrow('callback connection');
+    client.stop();
+    hub.ignoreCallbacks = false;
+    await delay(300);
+    expect(hub.connections).toBe(0);
+  });
+
   it('does not poll or reconnect while the persistent connection is idle', async () => {
     hub = await FakeHub.start([{ id: 101, name: 'Films' }], 101);
     client = makeClient(hub);
@@ -179,6 +224,8 @@ function makeClient(
 
 class FakeHub {
   public activityRequests = 0;
+  public ignoreCallbacks = false;
+  public rowLimit?: number;
   public authRequests = 0;
   public connections = 0;
   public readonly activations: Array<{ id: number; keyCode: number }> = [];
@@ -233,6 +280,7 @@ class FakeHub {
 
   private async listen(): Promise<void> {
     this.udp.on('message', (message) => {
+      if (this.ignoreCallbacks) { return; }
       const listenPort = message.readUInt16BE(14);
       const socket = net.createConnection({ host: '127.0.0.1', port: listenPort });
       socket.on('connect', () => {
@@ -255,7 +303,7 @@ class FakeHub {
       }
       if (request.opcode === OP_REQ_ACTIVITIES) {
         this.activityRequests += 1;
-        socket.write(Buffer.concat(this.activities.map((activity, index) => activityFrame(
+        socket.write(Buffer.concat(this.activities.slice(0, this.rowLimit).map((activity, index) => activityFrame(
           activity.id,
           activity.name,
           activity.id === this.activeActivityId,

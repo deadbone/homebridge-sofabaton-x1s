@@ -120,7 +120,7 @@
         "default": 30,
         "minimum": 5,
         "maximum": 3600,
-        "description": "Base delay for reconnect attempts after the persistent X1S TCP connection drops. Later failures back off exponentially up to five minutes."
+        "description": "Base retry delay after a failed startup or a lost X1S connection. Later failures back off exponentially up to five minutes."
       },
       "debugProtocol": {
         "title": "Debug Protocol Logging",

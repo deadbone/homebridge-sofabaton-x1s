@@ -21,6 +21,7 @@ vi.mock('../src/accessories/x1s-television.js', () => ({ X1STelevisionAccessory:
 class Accessory {
   context: Record<string, unknown> = {};
   constructor(public displayName: string, public UUID: string) {}
+  getService() { return undefined; }
   updateDisplayName(name: string) { this.displayName = name; }
 }
 const activity = { id: 1, name: 'Films', keyCode: 198, active: true };
@@ -28,7 +29,7 @@ function setup(extra = {}) {
   const callbacks = new Map<string, () => void>();
   const api = {
     on: (event: string, cb: () => void) => callbacks.set(event, cb),
-    hap: { uuid: { generate: (value: string) => value } },
+    hap: { Service: {}, uuid: { generate: (value: string) => value } },
     platformAccessory: Accessory,
     registerPlatformAccessories: vi.fn(), unregisterPlatformAccessories: vi.fn(), updatePlatformAccessories: vi.fn(),
   };
@@ -51,6 +52,7 @@ describe('accessory preservation during incomplete discovery', () => {
     const { platform, api, cache, launch } = setup({ manualActivities: [activity] });
     const existing = [cache(1), cache(2), cache('tv')];
     await launch();
+    expect(hub.start).toHaveBeenCalledTimes(1);
     expect(api.unregisterPlatformAccessories).not.toHaveBeenCalled();
     for (const accessory of existing) expect(platform.accessories.get(accessory.UUID)).toBe(accessory);
     await expect(platform.activateActivity(activity)).rejects.toThrow('discovery is unavailable');
@@ -96,6 +98,20 @@ describe('accessory preservation during incomplete discovery', () => {
     await launch();
     expect(api.unregisterPlatformAccessories).toHaveBeenCalledWith(expect.any(String), expect.any(String), [obsolete]);
   });
+  it('does not restart or register accessories after shutdown during discovery', async () => {
+    let finish!: (activities: SofaBatonActivity[]) => void;
+    hub.start.mockReturnValue(new Promise<SofaBatonActivity[]>(resolve => { finish = resolve; }));
+    const { callbacks, api, cache } = setup();
+    cache(2);
+    callbacks.get('didFinishLaunching')!();
+    callbacks.get('shutdown')!();
+    finish([activity]);
+    await new Promise(setImmediate);
+    expect(hub.start).toHaveBeenCalledTimes(1);
+    expect(api.registerPlatformAccessories).not.toHaveBeenCalled();
+    expect(api.unregisterPlatformAccessories).not.toHaveBeenCalled();
+  });
+
   it('keeps intentional manual-only removal behavior', async () => {
     const { api, cache, launch } = setup({ discovery: false, manualActivities: [activity] });
     cache(1); const obsolete = cache(2);
