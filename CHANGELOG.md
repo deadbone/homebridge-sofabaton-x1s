@@ -1,5 +1,23 @@
 # Changelog
 
+## 2027-01-01 — Stable · Discovery and HomeKit recovery
+
+### English
+
+- Keep cached HomeKit accessories when the X1S returns an empty catalog or fewer activities than it announced at startup.
+- Preserve accessories when configuration validation fails, including duplicate manual activity IDs. A valid manual-only configuration still removes activities you delete.
+- Report a communication error to HomeKit if the hub address is missing or invalid, or while startup discovery is pending. Rejected commands are never replayed.
+- Retry automatically after the first failed connection, using `retryIntervalSeconds` and increasing the delay up to five minutes.
+- Restore the TV accessory without sending power or input selection commands to the hub.
+
+### Français
+
+- Conserver les accessoires HomeKit en cache si le X1S renvoie un catalogue vide ou moins d’activités qu’annoncé au démarrage.
+- Préserver les accessoires en cas de configuration invalide, notamment si deux activités manuelles ont le même identifiant. En mode manuel, une configuration valide continue de retirer les activités que vous supprimez.
+- Signaler une erreur de communication à HomeKit si l’adresse du hub est absente ou invalide, ou tant que la découverte initiale reste en attente. Les commandes refusées ne sont jamais rejouées.
+- Réessayer automatiquement dès le premier échec de connexion. Le délai initial défini par `retryIntervalSeconds` augmente progressivement jusqu’à cinq minutes.
+- Restaurer l’accessoire TV sans envoyer de commande d’alimentation ni de changement de source au hub.
+
 ## 2027-01-01 — Beta · Discovery and HomeKit recovery
 
 - Preserve cached accessories on invalid settings and incomplete startup catalogs. Retry failed connections from the first attempt. Report unavailable commands to HomeKit and restore controls without sending TV commands.
